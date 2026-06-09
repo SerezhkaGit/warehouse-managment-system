@@ -59,10 +59,25 @@ public class TaskService {
         }
 
         for(TaskItem item : task.getItems()) {
-            if(!item.getPicked()) {
+            if(!item.isPicked()) {
                 return false;
             }
         }
         return true;
+    }
+
+    public boolean authorizeShortage(TaskItem currentItem, int inputNumbersOfItems,
+                                     String brakConfirmationCode){
+        if(inputNumbersOfItems < 0 || inputNumbersOfItems >= currentItem.getQuantity()) {
+            return false;
+        }
+        if(brakConfirmationCode == null || !brakConfirmationCode.equals("SUPER-123")) {
+           return false;
+        }
+        currentItem.setActualQuantity(inputNumbersOfItems);
+        currentItem.setReason(ShortageReason.BRAK);
+        currentItem.setPicked(true);
+        return true;
+
     }
 }

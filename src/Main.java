@@ -57,7 +57,7 @@ public class Main {
 
             // Крок 4: На екрані з'явився товар. Працівник йде до нього і пікає штрихкод "A-100" та вводить кількість 5
             TaskItem currentItem = myTask.getItems().get(0); // Беремо перший товар зі списку
-            boolean itemPicked = taskService.pickItem(currentItem, "A-100", 5);
+            boolean itemPicked = taskService.pickItem(currentItem, "A-100", 3);
             System.out.println("4. Товар успішно зібрано: " + itemPicked);
 
             // Крок 5: Перевіряємо, чи можна закривати зборку
