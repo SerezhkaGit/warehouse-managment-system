@@ -37,11 +37,6 @@ public class TaskService {
     public boolean pickItem(TaskItem currentItem, String scannedIndex,
                             int pickedQuantity) {
 
-        System.out.println("   [DEBUG] З бази прийшов індекс: '" + currentItem.getProduct().getIndex() + "'");
-        System.out.println("   [DEBUG] Сканер передав індекс: '" + scannedIndex + "'");
-        System.out.println("   [DEBUG] З бази прийшла к-ть: " + currentItem.getQuantity());
-        System.out.println("   [DEBUG] Введена к-ть: " + pickedQuantity);
-
         if(scannedIndex == null ||
                 !scannedIndex.equals(currentItem.getProduct().getIndex())) {
             return false;
@@ -59,10 +54,36 @@ public class TaskService {
         }
 
         for(TaskItem item : task.getItems()) {
-            if(!item.getPicked()) {
+            if(!item.isPicked()) {
                 return false;
             }
         }
         return true;
     }
+
+    public boolean authorizeShortage(TaskItem currentItem, int inputNumbersOfItems,
+                                     String brakConfirmationCode){
+        if(inputNumbersOfItems < 0 || inputNumbersOfItems >= currentItem.getQuantity()) {
+            return false;
+        }
+        if(brakConfirmationCode == null || !brakConfirmationCode.equals("SUPER-123")) {
+           return false;
+        }
+        currentItem.setActualQuantity(inputNumbersOfItems);
+        currentItem.setReason(ShortageReason.BRAK);
+        currentItem.setPicked(true);
+        return true;
+
+    }
+
+    public void completeTask(AssemblyTask assemblyTask) {
+        for (TaskItem task : assemblyTask.getItems()) {
+            if(task.getReason() == ShortageReason.BRAK) {
+                assemblyTask.setStatus(TaskStatus.COMPLETED_WITH_SHORTAGE);
+                return;
+            }
+        }
+        assemblyTask.setStatus(TaskStatus.COMPLETED);
+    }
+
 }
