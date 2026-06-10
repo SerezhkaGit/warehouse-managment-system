@@ -37,11 +37,6 @@ public class TaskService {
     public boolean pickItem(TaskItem currentItem, String scannedIndex,
                             int pickedQuantity) {
 
-        System.out.println("   [DEBUG] З бази прийшов індекс: '" + currentItem.getProduct().getIndex() + "'");
-        System.out.println("   [DEBUG] Сканер передав індекс: '" + scannedIndex + "'");
-        System.out.println("   [DEBUG] З бази прийшла к-ть: " + currentItem.getQuantity());
-        System.out.println("   [DEBUG] Введена к-ть: " + pickedQuantity);
-
         if(scannedIndex == null ||
                 !scannedIndex.equals(currentItem.getProduct().getIndex())) {
             return false;
@@ -80,4 +75,15 @@ public class TaskService {
         return true;
 
     }
+
+    public void completeTask(AssemblyTask assemblyTask) {
+        for (TaskItem task : assemblyTask.getItems()) {
+            if(task.getReason() == ShortageReason.BRAK) {
+                assemblyTask.setStatus(TaskStatus.COMPLETED_WITH_SHORTAGE);
+                return;
+            }
+        }
+        assemblyTask.setStatus(TaskStatus.COMPLETED);
+    }
+
 }
